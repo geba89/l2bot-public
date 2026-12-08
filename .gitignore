@@ -1,0 +1,58 @@
+# NOTE: gitignore has NO trailing comments -- anything after the pattern on the same line
+# becomes part of the pattern. Every comment here is therefore on its own line.
+
+# --- copyrighted CLIENT / SERVER data: never redistribute ---
+# Geodata.zip (~194 MB) plus an Orion server source+datapack dump.
+game files/
+# npc/item/skill name tables decoded from the client's own .dat files.
+names/
+
+# --- a Microsoft-blocklisted vulnerable driver: shipping it would aid BYOVD attacks ---
+WinDivert64.sys
+WinDivert64.dll
+WinDivert32.sys
+WinDivert32.dll
+
+# --- build artifacts: the proxy ships as SOURCE (dllmain.c), not a compiled injector ---
+proxy/*.dll
+proxy/*.map
+proxy/*.obj
+proxy/*.lib
+proxy/*.exp
+
+# --- personal / machine-local state ---
+logs/
+.remember/
+scratchpad/
+profiles/
+vendor/
+desktop.ini
+# live tuning for one character; farm.example.yaml is the shipped template
+farm.yaml
+config.yaml
+# co-pilot: secrets (.env.example is the template) and per-session JSONL action logs
+.env
+sessions/
+# co-pilot: your own server profiles (friends, GM names, chat prompt); only the shipped ones are tracked
+servers/*.yaml
+!servers/example.yaml
+!servers/bot-allowed.yaml
+
+# --- editor / backup cruft ---
+.DS_Store
+*.bak
+*.bak-*
+*.lnk
+
+# --- python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+farm-*.yaml
+instances.json
+
+# --- install package: machine-local client path, the bundled portable Python, built zips ---
+client_path.txt
+runtime/
+dist/

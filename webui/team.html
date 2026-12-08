@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team · Project Helper</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./style.css"/>
+<style>
+  /* the Team page: every bot on this PC + team profiles. Uses the console's tokens (style.css). */
+  .tm-top { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--card);
+            border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+  .tm-top h1 { font-size: var(--fs-lg); margin: 0 var(--s3) 0 0; }
+  .tm-tab { padding: 6px 12px; border-radius: var(--r1); cursor: pointer; border: 1px solid transparent; font-size: 12.5px; }
+  .tm-tab.on { background: var(--ac-tint); border-color: var(--ac-line); color: var(--ac); font-weight: 600; }
+  .tm-tab .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--track); margin-right: 6px; }
+  .tm-tab .dot.run { background: var(--green); }
+  .tm-body { padding: var(--s4); max-width: 1300px; margin: 0 auto; }
+  .tm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s3); }
+  .tm-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: var(--s3) var(--s4); }
+  .tm-card h3 { margin: 0; font-size: 15px; display: flex; justify-content: space-between; gap: 8px; }
+  .tm-sub { color: var(--muted); font-size: var(--fs-sm); margin: 2px 0 var(--s2); }
+  .tm-bar { height: 7px; background: var(--hair); border-radius: 4px; overflow: hidden; margin: 3px 0 6px; }
+  .tm-bar i { display: block; height: 100%; }
+  .tm-row { display: flex; justify-content: space-between; font: 11.5px/1.4 var(--mono); color: var(--text-2); }
+  .tm-actions { display: flex; gap: 6px; margin-top: var(--s2); flex-wrap: wrap; }
+  .tm-state { font: 11px var(--mono); padding: 2px 7px; border-radius: 10px; background: var(--ctl); color: var(--muted); }
+  .tm-state.run { background: var(--ac-tint); color: var(--ac); }
+  .tm-sec { margin: var(--s5) 0 var(--s2); display: flex; align-items: baseline; gap: var(--s3); }
+  .tm-sec h2 { font-size: 14px; margin: 0; }
+  .tm-team { background: var(--card); border: 1px solid var(--line); border-radius: var(--r3); padding: var(--s3) var(--s4); margin-bottom: var(--s2); }
+  .tm-team .m { display: grid; grid-template-columns: 90px 1fr 220px; gap: 8px; align-items: center; margin: 4px 0; font-size: 12.5px; }
+  .tm-team select, .tm-save select, .tm-save input { height: 28px; border: 1px solid var(--line-2); border-radius: var(--r1); background: #fff; padding: 0 6px; min-width: 0; }
+  .tm-role { font: 11px var(--mono); text-transform: uppercase; color: var(--muted); }
+  .tm-report { white-space: pre-wrap; font: 12px/1.5 var(--mono); background: var(--ac-tint-3); border: 1px solid var(--ac-line);
+               border-radius: var(--r2); padding: var(--s2) var(--s3); margin-top: var(--s2); }
+  .tm-frame { width: 100%; height: calc(100vh - 62px); border: 0; display: block; background: var(--bg); }
+  .tm-empty { color: var(--muted); padding: var(--s4); text-align: center; }
+  @media (max-width: 640px) { .tm-team .m { grid-template-columns: 1fr; } .tm-body { padding: var(--s3); } }
+</style>
+</head>
+<body>
+<div class="tm-top" id="tabs"></div>
+<div id="view"></div>
+<div id="frames"></div>
+<script>
+// ---- Team page: polls /api/team (served by whichever console opened this page) -----------------
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let DATA = { bots: [], teams: [], profiles: [] }, TAB = "overview", REPORT = "", FRAMES = {};
+
+async function api(body) {
+  const r = await fetch("/api/team", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  return r.json();
+}
+async function poll() {
+  try { DATA = await api(); } catch (e) {}
+  renderTabs();
+  if (TAB === "overview") renderOverview();
+}
+function pct(a) { return a && a[1] ? Math.max(0, Math.min(100, 100 * a[0] / a[1])) : 0; }
+function renderTabs() {
+  const t = [`<h1>Team</h1><span class="tm-tab ${TAB === "overview" ? "on" : ""}" data-tab="overview">Overview</span>`];
+  for (const b of DATA.bots) t.push(`<span class="tm-tab ${TAB == b.port ? "on" : ""}" data-tab="${b.port}"><span class="dot ${b.running ? "run" : ""}"></span>${esc(b.name || ("port " + b.port))}</span>`);
+  t.push(`<a class="tm-tab" href="/planner.html" target="_blank" title="Craft Planner: +bot on any monster puts it on a bot's lists">Planner ↗</a>`);
+  document.getElementById("tabs").innerHTML = t.join("");
+}
+function botCard(b) {
+  return `<div class="tm-card">
+    <h3><span>${esc(b.name || "(not in game)")} <span class="muted" style="font-weight:400">lv ${esc(b.level || "?")}</span></span>
+        <span class="tm-state ${b.running ? "run" : ""}">${b.running ? esc(b.state || "running") : "stopped"}</span></h3>
+    <div class="tm-sub">${esc(b.cls)} · port ${b.port} · profile <b>${esc(b.profile || "—")}</b></div>
+    <div class="tm-row"><span>HP</span><span>${b.hp[0]} / ${b.hp[1]}</span></div>
+    <div class="tm-bar"><i style="width:${pct(b.hp)}%;background:var(--red)"></i></div>
+    <div class="tm-row"><span>MP</span><span>${b.mp[0]} / ${b.mp[1]}</span></div>
+    <div class="tm-bar"><i style="width:${pct(b.mp)}%;background:var(--blue)"></i></div>
+    <div class="tm-row"><span>target: ${esc(b.target || "—")}</span><span>kills ${b.kills || 0}${b.alerts ? " · ⚠ " + b.alerts : ""}</span></div>
+    <div class="tm-actions">
+      ${b.running ? `<span class="btn" data-cmd="stop" data-port="${b.port}">Stop</span>` : `<span class="btn ac" data-cmd="start" data-port="${b.port}">Start</span>`}
+      <span class="btn" data-tab="${b.port}">Open console</span>
+    </div></div>`;
+}
+function teamCard(t, ti) {
+  const opts = sel => [`<option value="">— nobody —</option>`].concat(DATA.bots.map(b =>
+    `<option value="${b.port}" ${sel == b.port ? "selected" : ""}>${esc(b.name || ("port " + b.port))} (${esc(b.cls)})</option>`)).join("");
+  const rows = (t.members || []).map((m, mi) => {
+    // a sensible pick: the bot already on this profile, else the bot at the same position
+    const guess = (DATA.bots.find(b => b.profile === m.profile) || DATA.bots[mi] || {}).port || "";
+    return `<div class="m"><span class="tm-role">${esc(m.role)}</span><span>${esc(m.label || m.profile)} <span class="muted mono">· ${esc(m.profile)}</span></span>
+      <select data-team="${ti}" data-member="${mi}">${opts(guess)}</select></div>`;
+  }).join("");
+  return `<div class="tm-team"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+      <b>${esc(t.name)}</b><span class="muted" style="font-size:12px">${esc(t.note || "")}</span></div>${rows}
+    <div class="tm-actions"><span class="btn ac" data-load="${ti}">Load team</span><span class="btn" data-del="${ti}">Delete</span></div></div>`;
+}
+function renderOverview() {
+  const v = document.getElementById("view");
+  if (v.dataset.mode !== "overview") { v.dataset.mode = "overview"; v.innerHTML = `<div class="tm-body"><div id="bots"></div><div id="teams"></div><div id="save"></div></div>`; renderTeams(); }
+  document.getElementById("bots").innerHTML = DATA.bots.length
+    ? `<div class="tm-grid">${DATA.bots.map(botCard).join("")}</div>`
+    : `<div class="tm-empty">No bot is running on this PC. Start one with run_web.py (or start_bot.bat).</div>`;
+}
+function renderTeams() {
+  // (re-rendered only on demand: the selects keep what you picked while the cards refresh)
+  const T = document.getElementById("teams"), S = document.getElementById("save");
+  if (!T) return;
+  T.innerHTML = `<div class="tm-sec"><h2>Team profiles</h2><span class="muted" style="font-size:12px">pick which bot plays each part, then Load: every bot loads its profile and the partners are linked (follow, resurrect, help without a party)</span></div>`
+    + (DATA.teams.length ? DATA.teams.map(teamCard).join("") : `<div class="tm-empty">No team profiles yet.</div>`)
+    + (REPORT ? `<div class="tm-report">${esc(REPORT)}</div>` : "");
+  const prof = DATA.profiles.map(p => `<option>${esc(p)}</option>`).join("");
+  S.innerHTML = `<div class="tm-sec"><h2>Save the current setup as a team</h2></div><div class="tm-team tm-save">
+    ${DATA.bots.map(b => `<div class="m" style="display:grid;grid-template-columns:160px 120px 1fr;gap:8px;align-items:center;margin:4px 0">
+      <span>${esc(b.name || ("port " + b.port))}</span>
+      <select data-srole="${b.port}"><option value="">not in the team</option><option value="farmer">farmer</option><option value="support">support</option></select>
+      <select data-sprof="${b.port}">${prof.replace(">" + esc(b.profile) + "<", " selected>" + esc(b.profile) + "<")}</select></div>`).join("") || `<div class="tm-empty">Start the bots first.</div>`}
+    <div class="tm-actions"><input id="tname" placeholder="team name"/><input id="tnote" placeholder="note (optional)" style="flex:1"/><span class="btn ac" data-save="1">Save team</span></div></div>`;
+}
+document.addEventListener("click", async e => {
+  const x = e.target.closest("[data-tab],[data-cmd],[data-load],[data-del],[data-save]");
+  if (!x) return;
+  if (x.dataset.tab) { showTab(x.dataset.tab); return; }
+  if (x.dataset.cmd) { await api({ action: "cmd", port: +x.dataset.port, type: x.dataset.cmd }); poll(); return; }
+  if (x.dataset.load) {
+    const ti = +x.dataset.load, assign = {};
+    document.querySelectorAll(`select[data-team="${ti}"]`).forEach(s => { if (s.value) assign[s.value] = +s.dataset.member; });
+    if (!Object.keys(assign).length) { alert("Pick a bot for at least one part."); return; }
+    if (!confirm("Load team \"" + DATA.teams[ti].name + "\"? Each chosen bot's settings are replaced by its profile.")) return;
+    REPORT = "loading…"; renderTeams();
+    try { const r = await api({ action: "load", team: DATA.teams[ti].name, assign }); REPORT = (r.report || [r.error || "?"]).join("\n"); }
+    catch (err) { REPORT = "failed: " + err; }
+    await poll(); renderTeams(); return;
+  }
+  if (x.dataset.del) {
+    const t = DATA.teams[+x.dataset.del];
+    if (!confirm("Delete team \"" + t.name + "\"? (its profiles stay)")) return;
+    await api({ action: "delete", name: t.name }); await poll(); renderTeams(); return;
+  }
+  if (x.dataset.save) {
+    const members = [];
+    for (const b of DATA.bots) {
+      const role = document.querySelector(`[data-srole="${b.port}"]`).value;
+      if (role) members.push({ role, profile: document.querySelector(`[data-sprof="${b.port}"]`).value, label: b.cls || b.name });
+    }
+    const name = document.getElementById("tname").value.trim();
+    if (!name || !members.length) { alert("Give the team a name and put at least one bot in it."); return; }
+    const r = await api({ action: "save", name, note: document.getElementById("tnote").value, members });
+    if (!r.ok) alert(r.error || "save failed");
+    await poll(); renderTeams();
+  }
+});
+function showTab(tab) {
+  // one live console per bot, created once and only SHOWN / HIDDEN afterwards (no reload, its
+  // pending edits survive a trip to the overview)
+  TAB = tab; renderTabs();
+  const ov = document.getElementById("view"), fr = document.getElementById("frames");
+  ov.style.display = tab === "overview" ? "" : "none";
+  for (const [p, el] of Object.entries(FRAMES)) el.style.display = p == tab ? "" : "none";
+  if (tab === "overview") { renderOverview(); return; }
+  if (!FRAMES[tab]) {
+    const el = document.createElement("iframe");
+    el.className = "tm-frame";
+    el.src = `${location.protocol}//${location.hostname}:${tab}/`;
+    fr.appendChild(el);
+    FRAMES[tab] = el;
+  }
+}
+poll(); setInterval(poll, 2000);
+</script>
+</body>
+</html>

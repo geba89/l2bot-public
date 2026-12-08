@@ -1,0 +1,107 @@
+# Example farm config. Copy to farm.yaml and set your own skill ids / potion ids / waypoints.
+# farm.yaml itself is gitignored (it holds your live, character-specific tuning).
+
+enabled: false
+hp_potion_id: 0
+hp_potion_at: 0.3
+mp_potion_id: 0
+mp_potion_at: 0.3
+cp_potion_id: 0
+cp_potion_at: 0.5
+soulshot_ids: []
+pickup_msg_ids: []
+quest_msg_ids:
+- 54
+out_of_item_msg_ids: []
+stop_on:
+- dead
+waypoints: []
+patrol: false
+buff_items:
+- id: 9384
+  interval: 3300.0
+  enabled: false
+- id: 9383
+  interval: 3300.0
+  enabled: false
+- id: 1375
+  interval: 1140.0
+  enabled: false
+emergency_items:
+- id: 1538
+  at: 0.05
+  cooldown: 10.0
+rules: []
+keys:
+  attack: []
+  debuff: []
+  buff: []
+  toggle: []    # on until pressed again (Soul Cry, stances): {id: 1001}, kept on from the buff bar
+  heal: []
+  rest_heal:
+  - id: 1015
+    cooldown: 1.0
+    target: 0
+    at: 0.55
+    name: Battle Heal
+use_melee: true
+player_attack: true
+attack_key_period: 2.0
+min_skill_period: 2.0
+attack_only_hostile: true
+avoid_raidbosses: true
+avoid_chests: true
+exclude_npc_ids: []
+defend_excluded: true
+spoil_id: 254
+spoil_npc_ids:
+- 21209
+spoil_range: 60
+auto_sweep: true
+sweep_id: 42
+corpse_skills: []
+corpse_timeout: 4.0
+loot: true
+loot_range: 900
+loot_item_tries: 10
+loot_grace: 2.0
+max_range: 1200
+farm_range: 1200
+recenter_seconds: 3.0
+stuck_seconds: 7.0
+summon_stuck_seconds: 10.0
+combat_hold: 1.0
+add_range: 200
+approach: 0
+follow_summon: true
+follow_distance: 150
+follow_engage_range: 1500
+max_z_diff: 400
+use_geodata: true
+geodata_source: ''
+heal_at: 0.35
+heal_self: false
+buff_interval: 180.0
+buff_refresh_at: 60.0
+buff_cast_time: 1.0
+buff_min_mp: 0.15
+tick: 0.1
+jitter: 0.5
+summon:
+  enabled: false
+  summon_skill_id: 1276
+  resummon: true
+  resummon_cooldown: 8.0
+  resummon_cast_hold: 4.0
+  attack: true
+  attack_period: 3.0
+  heal_skill_id: 0
+  heal_at: 0.66
+  heal_cooldown: 1.0
+  heal_emergency_at: 0.25
+  recharge_action_id: 0
+  recharge_at: 0.6
+  recharge_cooldown: 5.0
+  buffs: []
+  skills: []
+  period: 1.0

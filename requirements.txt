@@ -1,0 +1,6 @@
+PyYAML>=5.1
+# Telegram alerts: Python on Windows cannot verify api.telegram.org from the system store alone
+certifi
+# co-pilot layer: Claude answers whispers nobody replied to from the panel (optional at runtime --
+# without it, or without ANTHROPIC_API_KEY in .env, automatic replies are simply off)
+anthropic>=0.40

@@ -1,0 +1,56 @@
+====================================================================
+  PROJECT HELPER  --  install on a new PC
+====================================================================
+
+NOTHING else needs installing: Python is bundled (runtime\ folder).
+
+--------------------------------------------------------------------
+ONE-TIME INSTALL
+--------------------------------------------------------------------
+1. Install your server's Lineage II (Interlude) client anywhere you
+   like, run it once.
+2. Unzip this package where the bot should live, e.g.  C:\l2bot
+   (not inside "Downloads" / "Program Files").
+3. Double-click  INSTALL.bat
+   - it finds your game folder and asks "Use this folder? Y/N"
+     (N = pick it yourself in a folder window),
+   - asks you to close the game, installs the helper file,
+   - puts shortcuts on your Desktop.
+
+If Windows shows "Windows protected your PC": click
+"More info" -> "Run anyway".
+If Windows Security deletes ddraw.dll ("threat found"): open
+Windows Security -> Virus & threat protection -> Protection history,
+choose Allow, then run INSTALL.bat again. (Optionally add the bot
+folder and the game's system folder as Exclusions.)
+
+--------------------------------------------------------------------
+GAME IN A DIFFERENT FOLDER?
+--------------------------------------------------------------------
+Double-click  "Change game folder.bat"  any time and pick the
+Lineage II folder (the one that contains system\L2.exe). It moves
+the helper file to the new game and remembers the choice.
+
+--------------------------------------------------------------------
+EVERY TIME
+--------------------------------------------------------------------
+1. Start Lineage II, log in, stand in the world.
+2. Desktop shortcut "L2 Bot - main"  (second character:
+   "L2 Bot - second character", or "L2 Bot - all clients" for
+   every open game window at once).
+3. The control panel opens in your browser: http://127.0.0.1:8777
+   (second character: http://127.0.0.1:8778, all bots on
+   http://127.0.0.1:8777/team.html)
+4. Keep the small black window open while you play.
+
+First time? Open the panel's Setup page to enter your skills and
+potions, and copy servers\example.yaml to servers\default.yaml to
+set your server's GM name patterns. (A zip built with --personal
+already carries your profiles, farm.yaml and settings.)
+
+--------------------------------------------------------------------
+TO REMOVE IT
+--------------------------------------------------------------------
+Run  "Uninstall (restore game).bat"  -- it puts your game files back
+exactly as they were.
+====================================================================

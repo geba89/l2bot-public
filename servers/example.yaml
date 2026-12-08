@@ -1,0 +1,63 @@
+# Server profile template -- everything the co-pilot layer needs to know about ONE game server.
+#
+#   1. Copy this file to servers/<yourserver>.yaml (or servers/default.yaml to make it the default).
+#   2. Edit the values below for your server.
+#   3. Start the bot with:  python run_web.py --create --server <yourserver>
+#
+# Without --server the bot loads servers/default.yaml; if that does not exist it runs on the
+# built-in defaults (paranoia high). Edits made in the console (Setup > Co-pilot / Alerts) are
+# written back to the active profile file. Your own profiles are gitignored; only this template
+# and bot-allowed.yaml are tracked.
+#
+# Secrets never go here: ANTHROPIC_API_KEY / TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID live in .env
+# (copy .env.example).
+
+# --- human-shaped timing -------------------------------------------------------------------------
+# low | medium | high. Higher = slower, more varied delays and target choice (l2bot/copilot/humanize.py).
+paranoia: medium
+afk_breaks: false             # random in-world afk breaks; off by default (survival pauses during one)
+micro_pauses: true            # short 1.5-8 s "looked away" pauses between actions
+# Optional per-knob overrides of the paranoia level (leave out to use the level's values).
+# Shown here with the 'medium' values:
+# delay_sigma: 0.30           # log-normal sigma on every action delay
+# target_temperature: 100     # game units: a mob this much further is ~2.7x less likely; 0 = always nearest
+# walk_offset_radius: 40      # random slop on walk destinations (game units)
+# play_range: [60, 150]       # minutes between afk breaks (needs afk_breaks: true)
+# break_range: [3, 8]         # minutes an afk break lasts
+# micro_pause: 0.002          # chance per tick of a micro-pause
+
+# --- what pauses the bot and hands control to you ------------------------------------------------
+# Regexes matched (case-insensitive) against player names on the radar and whisper senders.
+# Set these to how YOUR server names its staff.
+gm_patterns:
+  - '^gm[_ ]'
+  - '\[gm\]'
+  - '^admin'
+friends: []                   # character names that never trigger the "player nearby" alert
+player_radius: 900            # alert when a non-friend player is this close (0 = never)
+teleport_speed: 300           # units/s: moving faster than any run speed counts as a teleport...
+teleport_min_jump: 1500       # ...and only when the hop is at least this far
+unknown_mob_warmup_s: 60      # seconds after start before a never-seen mob type raises an alert
+pause_on_death: true
+
+# --- alerts ---------------------------------------------------------------------------------------
+alert_min_interval_s: 30      # the same alert kind at most this often
+telegram_alerts: true         # false = nothing goes to Telegram (the panel still alerts)
+# Alert kinds nobody is told about (the bot still ACTS on them, e.g. a GM still pauses it):
+# gm_visible gm_whisper teleport death stuck stopped pause resume chat_pending whisper_out
+# gear player_nearby unknown_mob break_start
+alerts_off: []
+# Say2 chat channels forwarded to Telegram: 0 all, 3 party, 4 clan, 9 alliance
+# (1 shout and 8 trade are mostly shop adverts). Whispers have their own path. [] = none.
+chat_notify: [0, 3, 4, 9]
+
+# --- whisper handover (optional, needs ANTHROPIC_API_KEY in .env) --------------------------------
+# A whisper waits handover_wait_s for YOU to answer from the panel; only then may Claude write one
+# short casual reply. Off unless you enable it -- check your server's rules first.
+chat_enabled: false
+chat_model: claude-haiku-4-5-20251001
+handover_wait_s: 25
+chat_reply_delay_ms: 6000     # typing delay before a reply is sent
+chat_max_per_min: 2
+chat_extra_prompt: ''         # extra context for replies, e.g. what your character is doing
+owner_name: ''                # '' = the logged-in character's name

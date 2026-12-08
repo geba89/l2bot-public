@@ -1,0 +1,30 @@
+# Server profile for a server where botting is explicitly allowed. `python run_web.py --server
+# bot-allowed`. Paranoia LOW: tight delays, greedy targeting, rare short breaks. Handover on GM /
+# teleport / death is kept -- a human reacting is still the right default even where bots are legal.
+
+paranoia: low
+
+gm_patterns:
+  - '^gm[_ ]'
+  - '\[gm\]'
+  - '^admin'
+friends: []
+
+player_radius: 0            # 0 = never alert on nearby players
+teleport_speed: 300
+teleport_min_jump: 1500
+unknown_mob_warmup_s: 60
+pause_on_death: true
+
+alert_min_interval_s: 60
+# telegram_alerts: false          # nothing goes to Telegram; the panel carries on
+# alerts_off: [gear, pause]       # alerts nobody is told about (ALERT_KINDS in l2bot/copilot/alerts.py).
+                                  # The bot still acts on them: a GM pauses it with gm_visible off.
+
+chat_enabled: true
+chat_model: claude-haiku-4-5-20251001
+handover_wait_s: 25
+chat_reply_delay_ms: 5000
+chat_max_per_min: 6
+chat_extra_prompt: ''
+owner_name: ''
